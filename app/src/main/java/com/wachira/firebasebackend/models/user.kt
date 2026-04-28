@@ -2,7 +2,7 @@ package com.wachira.firebasebackend.models
 
 import android.R
 
-class user {
+class User {
     var fullname: String =""
     var email: String =""
     var password: String =""

@@ -64,9 +64,12 @@ fun AppNavHost(
             )
         }
         composable(ROUTE_REGISTRATION) {
-            RegistrationScreen(onNavigateToLogin = {
-                navController.navigate(ROUTE_LOGIN)
-            })
+            RegistrationScreen(
+                navController = navController,
+                onNavigateToLogin = {
+                    navController.navigate(ROUTE_LOGIN)
+                }
+            )
         }
         composable(ROUTE_MAIN_CONTAINER) {
             MainContainer(navController)

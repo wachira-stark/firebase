@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -24,15 +25,19 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.wachira.firebasebackend.R
+import com.wachira.firebasebackend.data.AuthViewModel
+import com.wachira.firebasebackend.navigation.ROUTE_LOGIN
 import com.wachira.firebasebackend.ui.theme.FirebasebackendTheme
 
 @Composable
-fun RegistrationScreen(onNavigateToLogin: () -> Unit) {
-    var name by remember { mutableStateOf("") }
+fun RegistrationScreen(navController: NavHostController, onNavigateToLogin: () -> Unit) {
+    var fullname by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    val context = LocalContext.current
 
     Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
         Column(
@@ -66,8 +71,8 @@ fun RegistrationScreen(onNavigateToLogin: () -> Unit) {
             Spacer(modifier = Modifier.height(24.dp))
 
             OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
+                value = fullname,
+                onValueChange = { fullname = it },
                 label = { Text("Full Name") },
                 placeholder = { Text("e.g. John Doe") },
                 leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color.Red) },
@@ -107,23 +112,12 @@ fun RegistrationScreen(onNavigateToLogin: () -> Unit) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedTextField(
-                value = confirmPassword,
-                onValueChange = { confirmPassword = it },
-                label = { Text("Confirm Password") },
-                placeholder = { Text("••••••••") },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = Color.Red) },
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = { /* Handle registration */ },
+                onClick = { 
+                    val myregister = AuthViewModel(navController, context)
+                    myregister.signup(fullname, email, password)
+                },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
@@ -135,7 +129,7 @@ fun RegistrationScreen(onNavigateToLogin: () -> Unit) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Already a member?", color = Color.Gray)
-                TextButton(onClick = onNavigateToLogin) {
+                TextButton(onClick = {navController.navigate(ROUTE_LOGIN)}) {
                     Text("Login", color = Color.Red, fontWeight = FontWeight.Bold)
                 }
             }
@@ -147,6 +141,6 @@ fun RegistrationScreen(onNavigateToLogin: () -> Unit) {
 @Composable
 fun RegistrationScreenPreview() {
     FirebasebackendTheme {
-        RegistrationScreen(onNavigateToLogin = {})
+        RegistrationScreen(navController = rememberNavController(), onNavigateToLogin = {})
     }
 }
